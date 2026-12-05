@@ -157,7 +157,7 @@ function listSubgroupFeatureFlags($flag)
 	return $res;
 }
 
-function listSubgroupStageFlags($flag)
+function listShaderStageFlags($flag)
 {
 	if ($flag === 0 || $flag === null) {
 		return "<span class='na'> none</span>";
@@ -685,7 +685,9 @@ function getPropertyDisplayValue($key, $value, $shorten = false)
 		case 'subgroupSupportedStages':
 		case 'subgroupProperties.supportedStages':
 		case 'requiredSubgroupSizeStages':
-			$displayvalue = listSubgroupStageFlags($value);
+		case 'cooperativeVectorSupportedStages':
+		case 'cooperativeMatrixSupportedStages':
+			$displayvalue = listShaderStageFlags($value);
 			break;
 		case 'subgroupSupportedOperations':
 		case 'subgroupProperties.supportedOperations':
