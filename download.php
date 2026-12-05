@@ -21,8 +21,8 @@
  */
 require 'pagegenerator.php';
 PageGenerator::header('Download');
-$release = '4.13';
-$release_android = '4.13';
+$release = '4.14';
+$release_android = '4.14';
 $filename_prefix = "downloads/vulkancapsviewer_".$release;
 $filename_android = "downloads/vulkancapsviewer_".$release_android;
 ?>
@@ -71,6 +71,26 @@ $filename_android = "downloads/vulkancapsviewer_".$release_android;
 		</div>
 		<div class="page-header">
 			<h3>Release notes</h3>
+			<h4>4.14 - 2026-12-05</h4>
+			<ul>
+				<li>Updated to Vulkan headers 1.4.370</li>
+				<li>This version explicitly enables specific instance extensions (if present) to make sure that device extensions depending on them will show up</li>
+				<li>Added support for new features and properties provided via&nbsp;VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2:
+					<ul>
+						<li>VK_AMDX_multi_level_acceleration_structure</li>
+						<li>VK_ARM_cooperative_matrix_layouts</li>
+						<li>VK_EXT_external_semaphore_drm_syncobj</li>
+						<li>VK_EXT_cooperative_vector</li>
+						<li>VK_EXT_shader_early_and_late_fragment_tests</li>
+						<li>VK_GOOGLE_hdr_smpte_st_209450_metadata</li>
+						<li>VK_KHR_maintenance12</li>
+						<li>VK_INTEL_device_info</li>
+						<li>VK_NV_ycbcr_image_mipmaps</li>
+					</ul>
+				</li>
+				<li>The VK_KHR_portability_subset extension has been removed (see <a href="https://www.khronos.org/blog/from-portability-to-conformance-a-new-chapter-for-layered-vulkan-on-apple" target="_blank">Khronos blog post)</li>
+				<li>Large values are stored and uploaded as strings to avoid potential issues with transferring those to the databases</li>				
+			</ul>			
 			<h4>4.13 - 2026-08-22</h4>
 			<ul>
 				<li>This version adds support for extended format feature flags using VK_KHR_format_feature_flags2</li>
