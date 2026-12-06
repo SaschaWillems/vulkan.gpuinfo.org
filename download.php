@@ -88,7 +88,7 @@ $filename_android = "downloads/vulkancapsviewer_".$release_android;
 						<li>VK_NV_ycbcr_image_mipmaps</li>
 					</ul>
 				</li>
-				<li>The VK_KHR_portability_subset extension has been removed (see <a href="https://www.khronos.org/blog/from-portability-to-conformance-a-new-chapter-for-layered-vulkan-on-apple" target="_blank">Khronos blog post)</li>
+				<li>The VK_KHR_portability_subset extension has been removed (see <a href="https://www.khronos.org/blog/from-portability-to-conformance-a-new-chapter-for-layered-vulkan-on-apple" target="_blank">Khronos blog post</a>)</li>
 				<li>Large values are stored and uploaded as strings to avoid potential issues with transferring those to the databases</li>				
 			</ul>			
 			<h4>4.13 - 2026-08-22</h4>
