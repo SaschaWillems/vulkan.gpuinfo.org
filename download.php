@@ -74,7 +74,6 @@ $filename_android = "downloads/vulkancapsviewer_".$release_android;
 			<h4>4.14 - 2026-12-05</h4>
 			<ul>
 				<li>Updated to Vulkan headers 1.4.370</li>
-				<li>This version explicitly enables specific instance extensions (if present) to make sure that device extensions depending on them will show up</li>
 				<li>Added support for new features and properties provided via&nbsp;VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2:
 					<ul>
 						<li>VK_AMDX_multi_level_acceleration_structure</li>
