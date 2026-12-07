@@ -27,6 +27,7 @@
  *  - Core 1.4 features and properties
  *  - Extension features and properties
  *  - Profiles
+ *  - Device formats
  *  - Surface formats
  */
 
@@ -245,6 +246,62 @@ function update_profiles($json, $reportid, &$update_log)
     }
 }
 
+function update_formats($json, $reportid, &$update_log)
+{
+    if (!array_key_exists('formats', $json) || !is_array($json['formats'])) {
+        return;
+    }
+    $stmnt = DB::$connection->prepare("SELECT formatid from deviceformats where reportid = :reportid");
+    $stmnt->execute(['reportid' => $reportid]);
+    $formats_db = array_flip($stmnt->fetchAll(PDO::FETCH_COLUMN, 0));
+
+    $insert_stmnt = DB::$connection->prepare(
+        "INSERT INTO deviceformats
+            (reportid, formatid, lineartilingfeatures, optimaltilingfeatures, bufferfeatures, supported)
+        VALUES
+            (:reportid, :formatid, :lineartilingfeatures, :optimaltilingfeatures, :bufferfeatures, :supported)"
+    );
+
+    $added_count = 0;
+    foreach ($json['formats'] as $format_report) {
+        if (!is_array($format_report) || !isset($format_report[0], $format_report[1]) || !is_array($format_report[1])) {
+            continue;
+        }
+        $format_id = filter_var($format_report[0], FILTER_VALIDATE_INT);
+        if ($format_id === false || isset($formats_db[$format_id])) {
+            continue;
+        }
+        $props = $format_report[1];
+        if (!isset($props['linearTilingFeatures'], $props['optimalTilingFeatures'], $props['bufferFeatures'], $props['supported'])) {
+            continue;
+        }
+        $linear = (string) $props['linearTilingFeatures'];
+        $optimal = (string) $props['optimalTilingFeatures'];
+        $buffer = (string) $props['bufferFeatures'];
+        if (!preg_match('/^\d+$/', $linear) || !preg_match('/^\d+$/', $optimal) || !preg_match('/^\d+$/', $buffer)) {
+            continue;
+        }
+        $values = [
+            ':reportid' => $reportid,
+            ':formatid' => $format_id,
+            ':lineartilingfeatures' => $linear,
+            ':optimaltilingfeatures' => $optimal,
+            ':bufferfeatures' => $buffer,
+            ':supported' => (int) (bool) $props['supported']
+        ];
+        try {
+            $insert_stmnt->execute($values);
+        } catch (Exception $e) {
+            throw new Exception('Error while trying to update report (error at device formats)', 0, $e);
+        }
+        $formats_db[$format_id] = true;
+        $added_count++;
+    }
+    if ($added_count > 0) {
+        $update_log[] = sprintf('Added %d device format(s)', $added_count);
+    }
+}
+
 function update_surface_formats($json, $reportid, &$update_log)
 {
     // surfacecapabilites is a typo, but that has to stay until the client app is fixed
@@ -353,6 +410,7 @@ try {
     update_extended_data($report, $reportid, $update_log);
     update_extensions($report, $reportid, $update_log);
     update_profiles($report, $reportid, $update_log);
+    update_formats($report, $reportid, $update_log);
     update_surface_formats($report, $reportid, $update_log);
     DB::disconnect();
 } catch (Exception $e) {
