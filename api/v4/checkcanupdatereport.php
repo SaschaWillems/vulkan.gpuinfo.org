@@ -29,6 +29,7 @@
  *  - If the newer report has Core 1.4 features and/or properties that the old report is lacking
  *  - If the newer report has extension features and/or properties that the old report is lacking
  *  - If the newer report has profiles that the old report is lacking
+ *  - If the newer report has image/buffer formats that the old report is lacking
  *  - If the newer report has surface formats that the old report is lacking (see https://github.com/SaschaWillems/VulkanCapsViewer/issues/177)
  */
 
@@ -241,6 +242,36 @@ function check_profiles_updatable($report, $compare_id, &$updatable)
 	return false;
 }
 
+function check_formats_updatable($report, $compare_id, &$updatable)
+{
+	if (array_key_exists('formats', $report) && is_array($report['formats'])) {
+		$stmnt = DB::$connection->prepare("SELECT formatid from deviceformats where reportid = :reportid");
+		$stmnt->execute(['reportid' => $compare_id]);
+		$formats_db = array_flip($stmnt->fetchAll(PDO::FETCH_COLUMN, 0));
+		foreach ($report['formats'] as $format_report) {
+			if (!is_array($format_report) || !isset($format_report[0], $format_report[1]) || !is_array($format_report[1])) {
+				continue;
+			}
+			$format_id = filter_var($format_report[0], FILTER_VALIDATE_INT);
+			if ($format_id === false || isset($formats_db[$format_id])) {
+				continue;
+			}
+			$props = $format_report[1];
+			if (!isset($props['linearTilingFeatures'], $props['optimalTilingFeatures'], $props['bufferFeatures'], $props['supported'])) {
+				continue;
+			}
+			if (!preg_match('/^\d+$/', (string) $props['linearTilingFeatures']) ||
+				!preg_match('/^\d+$/', (string) $props['optimalTilingFeatures']) ||
+				!preg_match('/^\d+$/', (string) $props['bufferFeatures'])) {
+				continue;
+			}
+			$updatable[] = 'Vulkan formats';
+			return true;
+		}
+	}
+	return false;
+}
+
 function check_surface_formats_updatable($report, $compare_id, &$updatable)
 {
 	// surfacecapabilites is a typo, but that has to stay until the client app is fixed
@@ -340,6 +371,7 @@ try {
 	check_extension_features_updatable($report, $reportid, $updatable);
 	check_extension_properties_updatable($report, $reportid, $updatable);
 	check_profiles_updatable($report, $reportid, $updatable);
+	check_formats_updatable($report, $reportid, $updatable);
 	check_surface_formats_updatable($report, $reportid, $updatable);
 	DB::disconnect();
 	$can_update = count($updatable) > 0;
